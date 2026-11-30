@@ -2109,7 +2109,9 @@ function renderResign() {
   (DATA.plans || []).forEach(p => { if ((p.emps || []).length) items.push(p.planName); });
   (DATA.maps || []).forEach(mp => items.push("【地图】" + mp.mapName));
   const sel = state.resignItem || "全部";
-  const rows = roster.map(r => {
+  const q = (state.resignQ || "").trim().toLowerCase();
+  const matched = roster.filter(r => !q || [r.store, r.employeeName, r.positionName, r.region, r.departureDate].some(v => String(v || "").toLowerCase().includes(q)));
+  const rows = matched.map(r => {
     const ls = learn[r.employeeId] || [];
     const shown = sel === "全部" ? ls : ls.filter(l => sel === "【地图】" + l.name || l.name === sel);
     const learnHtml = shown.length
@@ -2122,7 +2124,7 @@ function renderResign() {
       <td style="color:var(--t2);font-size:12px">${esc(r.region) || "-"}</td>
       <td style="white-space:normal;min-width:240px">${learnHtml}</td>
       <td>${r.departureDate || "-"}</td></tr>`;
-  }).join("") || `<tr><td colspan="6" class="empty">当前数据中无离职员工</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="empty">${q ? `无匹配「${esc(state.resignQ.trim())}」的离职员工` : "当前数据中无离职员工"}</td></tr>`;
   document.getElementById("main").innerHTML = `
     <div class="sec">
       <h3>离职管理档案</h3>
@@ -2132,7 +2134,11 @@ function renderResign() {
           <option value="全部"${sel === "全部" ? " selected" : ""}>全部学习项</option>
           ${items.map(n => `<option value="${esc(n)}"${sel === n ? " selected" : ""}>${esc(n)}</option>`).join("")}
         </select>
-        <span style="font-size:12px;color:var(--t2)">离职员工（${roster.length} 人）单独归档，不参与看板任何统计口径</span>
+        <span style="font-size:13px;color:var(--t2)">搜索</span>
+        <input value="${esc(state.resignQ || "")}" placeholder="门店 / 姓名 / 职位 / 区域 / 离职日期"
+          oninput="state.resignQ=this.value;clearTimeout(window.__rsT);window.__rsT=setTimeout(renderResign,250)"
+          style="padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#fff;width:230px">
+        <span style="font-size:12px;color:var(--t2)">离职员工（${q ? `${matched.length}/${roster.length} 人` : `${roster.length} 人`}）单独归档，不参与看板任何统计口径</span>
       </div>
       <table><tr><th>门店</th><th>姓名</th><th>职位</th><th>所属区域</th><th>各项学习汇总</th><th>离职日期</th></tr>${rows}</table>
     </div>`;
