@@ -129,44 +129,16 @@ body.share-mode #shareLoading{margin-top:60px}
 const UPD_SVC = "http://localhost:8767";
 let updTimer = null;
 function updBtn(txt, dis) { const b = document.getElementById("updateBtn"); if (b) { b.textContent = txt; b.disabled = !!dis; b.style.opacity = dis ? ".6" : "1"; } }
+/* 手动更新随时可用（2026-12-03 用户拍板：废除旧的前后 30 分钟静默窗，形同虚设）。
+   冲突防护由服务端兜底：update_server /update 有 running 锁，自动更新进行中再点手动只会转轮询等待，不会双跑 */
+let updBusy = false;
 function updFail(msg) {
-  clearTimeout(updTimer); updBusy = false; updGuardTick();
+  clearTimeout(updTimer); updBusy = false;
+  updBtn("🔄 更新【学习看板】数据", false);
   alert(msg);
 }
 function wakeSvc(){ try{ return fetch("http://localhost:8766/wake?board=study", {cache:"no-store"}).catch(() => {}); }catch(e){ return Promise.resolve(); } }
-/* 自动更新时段前后 30 分钟内禁止手动更新（2026-09-22 约定）
-   时段 = 本地管家 10:00/13:00/16:00/19:00/22:20 + 云端 00:05（云端 10:05~19:05 各档落在整点档 ±30 分钟内） */
-const AUTO_SLOTS = [[0,5],[10,0],[13,0],[16,0],[19,0],[22,20]];
-let updBusy = false;
-function updWindowLeft() {
-  const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
-  for (const s of AUTO_SLOTS) {
-    const t = s[0] * 60 + s[1];
-    let d = m - t;
-    if (d > 720) d -= 1440; else if (d < -720) d += 1440;
-    if (Math.abs(d) <= 30) return d; // 负数=还有多久开始，正数=已开始多久
-  }
-  return null;
-}
-function updGuardTick() {
-  const b = document.getElementById("updateBtn");
-  if (!b || updBusy) return;
-  const d = updWindowLeft();
-  if (d !== null) {
-    b.textContent = d <= 0 ? "🔒 自动更新进行中，暂禁手动" : "🔒 距自动更新 " + d + " 分钟，暂禁手动";
-    b.disabled = true; b.style.opacity = ".6";
-  } else if (b.disabled) {
-    b.textContent = "🔄 更新【学习看板】数据"; b.disabled = false; b.style.opacity = "1";
-  }
-}
-setInterval(updGuardTick, 30000);
 function manualUpdate() {
-  const d = updWindowLeft();
-  if (d !== null) {
-    const tip = d <= 0 ? "自动更新正在进行/收尾" : "距自动更新开始约 " + d + " 分钟";
-    alert("⏸ 现在处于自动更新时段前后 30 分钟内（" + tip + "），手动更新暂不可用。\n自动更新时段：每天 00:05、10:00、13:00、16:00、19:00、22:20");
-    return;
-  }
   updBusy = true;
   updBtn("⏳ 检查服务...", true);
   wakeSvc().then(() => fetch(UPD_SVC + "/ping", { method: "GET" })).then(r => r.json()).then(j => {
