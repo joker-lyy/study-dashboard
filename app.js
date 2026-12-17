@@ -2777,6 +2777,9 @@ function hydrateArchive() {
     const add = a.plans.filter(p => !have.has(String(p.planId)));
     if (!add.length) return;
     DATA.plans = (DATA.plans || []).concat(add);
+    // v198: 归档分片是按归档顺序存的，直接追加会把老计划（门店无忧/176期）插到 181~188 期中间，
+    // 下拉列表看起来像「中间缺了几期」。合并后按开始日期统一降序。
+    DATA.plans.sort((a, b) => String(b.startDate || "").localeCompare(String(a.startDate || "")));
     const busy = document.getElementById("mask")?.classList.contains("show")
       || (document.getElementById("pcModal") || {}).innerHTML;
     if (busy) window.__archDirty = true;
