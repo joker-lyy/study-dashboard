@@ -24,7 +24,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = "【学习看板】"
 SITE = "https://joker-lyy.github.io/study-dashboard/"
 DATA_FILES = ["data/data.json", "data/cat_overrides.json", "data/leave.json", "data/fission_feishu_map.json",
-              "data/public_course_emp.json", "data/known_maps.json"]  # fix241: 公开课花名册/明细随增量更新，不再停在手工刷新版
+              "data/public_course_emp.json", "data/known_maps.json", "data/archive.json"]
+# fix241: 公开课花名册/明细随增量更新，不再停在手工刷新版
+# fix252(12/17): archive.json 也要提报——线上归档停在 9 个计划（缺 177~180 期），下拉列表看起来缺期
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
