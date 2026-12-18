@@ -81,6 +81,7 @@
   // 点击互动：娇羞 + 爱心
   pet.addEventListener('click', function(e){
     if (hidden) { toggle.click(); return; }
+    if (window.__mascotJustDragged) { window.__mascotJustDragged = false; return; }
     img.src = M + 'cat_shy.png';
     pet.classList.remove('jump'); void pet.offsetWidth; pet.classList.add('jump');
     hearts(e.clientX, e.clientY);
@@ -103,4 +104,46 @@
     toggle.textContent = hidden ? 'kuukuu召唤' : 'kuukuu收起';
     if (hidden) { bubble.classList.remove('show'); } else { say('我回来啦喵～'); }
   });
+
+  /* ===== 拖拽移动 + 10分钟自动归位 ===== */
+  var DEF = { right: 24, bottom: 20 };           // 默认位置
+  var homeTimer = null, dragged = false;
+  function setPos(right, bottom){
+    pet.style.right = right + 'px'; pet.style.bottom = bottom + 'px';
+  }
+  function goHome(){
+    pet.style.transition = 'right .6s ease, bottom .6s ease';
+    setPos(DEF.right, DEF.bottom);
+    setTimeout(function(){ pet.style.transition = ''; }, 700);
+    dragged = false;
+    say('回家啦喵～');
+  }
+  function armHome(){                             // 拖动后 10 分钟归位
+    clearTimeout(homeTimer);
+    homeTimer = setTimeout(goHome, 10 * 60 * 1000);
+  }
+  pet.addEventListener('pointerdown', function(e){
+    if (hidden) return;
+    e.preventDefault();
+    var r = pet.getBoundingClientRect();
+    var sx = e.clientX, sy = e.clientY;
+    var sr = window.innerWidth - r.right, sb = window.innerHeight - r.bottom; // 初始 right/bottom
+    var moved = false;
+    pet.style.transition = '';
+    function mv(ev){
+      var nr = Math.min(Math.max(sr - (ev.clientX - sx), 4), window.innerWidth - 60);
+      var nb = Math.min(Math.max(sb - (ev.clientY - sy), 4), window.innerHeight - 60);
+      if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6) moved = true;
+      if (moved) { setPos(nr, nb); bubble.classList.remove('show'); }
+    }
+    function up(){
+      document.removeEventListener('pointermove', mv);
+      document.removeEventListener('pointerup', up);
+      if (moved) { dragged = true; window.__mascotJustDragged = true; armHome(); }
+    }
+    document.addEventListener('pointermove', mv);
+    document.addEventListener('pointerup', up);
+  });
+  // 双击归位
+  pet.addEventListener('dblclick', function(){ clearTimeout(homeTimer); window.__mascotJustDragged = false; goHome(); });
 })();
