@@ -153,7 +153,7 @@ function manualUpdate() {
 }
 function pollStatus() {
   clearTimeout(updTimer);
-  fetch(UPD_SVC + "/status").then(r => r.json()).then(j => {
+  fetch(UPD_SVC + "/status", { cache: "no-store" }).then(r => r.json()).then(j => {
     if (j.running) {
       updBtn("⏳ 更新中 " + (j.startedAt || ""), true);
       updTimer = setTimeout(pollStatus, 10000);

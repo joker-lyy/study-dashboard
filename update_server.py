@@ -272,6 +272,7 @@ class H(SimpleHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")  # fix254: 防浏览器缓存 /status 旧状态误报「推送失败」
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
