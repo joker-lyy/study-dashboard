@@ -176,7 +176,7 @@ function revealUpdIfLocal(cb) {
   let tries = 0;
   const probe = () => {
     fetch(UPD_SVC + "/ping", { cache: "no-store" }).then(r => r.json()).then(j => {
-      if (j && j.ok) { b.style.display = ""; updGuardTick(); if (cb) cb(j); }
+      if (j && j.ok) { b.style.display = ""; if (cb) cb(j); }
       else retry();
     }).catch(retry);
   };
@@ -187,7 +187,6 @@ function revealUpdIfLocal(cb) {
   wakeSvc(); probe();
 }
 window.addEventListener("load", () => {
-  updGuardTick();
   revealUpdIfLocal(j => { if (j.running) updBtn("⏳ 更新中 " + (j.startedAt || ""), true); });
 });
 </script>
