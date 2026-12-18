@@ -27,8 +27,8 @@
     '@keyframes mFloat{0%,100%{translate:0 0;}50%{translate:0 -8px;}}',
     '#__mascot.jump img{animation:mJump .5s ease;}',
     '@keyframes mJump{0%,100%{transform:translateY(0);}40%{transform:translateY(-24px) scale(1.05);}}',
-    '#__mascot.walkby{animation:mWalk 6s linear;}',
-    '@keyframes mWalk{0%{transform:translateX(0) scaleX(-1);}48%{transform:translateX(-58vw) scaleX(-1);}52%{transform:translateX(-58vw) scaleX(1);}100%{transform:translateX(0) scaleX(1);}}',
+    '#__mascot.dance img{animation:mDance 1.2s ease-in-out infinite;}',
+    '@keyframes mDance{0%,100%{transform:rotate(0) translateY(0);}20%{transform:rotate(-14deg) translateY(-10px);}40%{transform:rotate(14deg) translateY(0);}60%{transform:rotate(-14deg) translateY(-10px);}80%{transform:rotate(14deg) translateY(0);}}',
     '#__mascot.hidden{display:none;}',
     '#__mascot-bubble{position:fixed;z-index:99999;background:#fff;border:2px solid #111;padding:9px 14px;font:800 13px/1.4 "Microsoft YaHei",sans-serif;color:#111;box-shadow:3px 3px 0 #111;opacity:0;transition:opacity .25s;max-width:200px;pointer-events:none;border-radius:4px;}',
     '#__mascot-bubble.show{opacity:1;animation:mPop .3s;}',
@@ -89,12 +89,13 @@
     setTimeout(function(){ img.src = M + IDLE[pi]; }, 1800);
   });
 
-  // 每 25 秒横穿屏幕跑一圈
+  // 每 25 秒原地跳一支舞
   setInterval(function(){
     if (document.hidden || hidden) return;
-    img.src = M + 'cat_run.png';
-    pet.classList.remove('float','walkby'); void pet.offsetWidth; pet.classList.add('walkby');
-    setTimeout(function(){ pet.classList.remove('walkby'); pet.classList.add('float'); img.src = M + IDLE[pi]; }, 6000);
+    img.src = M + 'cat_cheer.png';
+    pet.classList.remove('float','dance'); void pet.offsetWidth; pet.classList.add('dance');
+    say(LINES['cat_cheer.png'][Math.floor(Math.random()*LINES['cat_cheer.png'].length)]);
+    setTimeout(function(){ pet.classList.remove('dance'); pet.classList.add('float'); img.src = M + IDLE[pi]; }, 3600);
   }, 25000);
 
   // 收起/展开
