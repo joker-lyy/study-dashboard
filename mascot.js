@@ -1,20 +1,28 @@
-/* mascot.js — kuukuu猫桌宠（只加桌宠，不改看板任何样式）
- * 用法：<script src="mascot.js?v=xxx"></script> 放页面底部即可
+/* mascot.js — kuukuu猫桌宠（巡店/学习两看板统一 canonical 版）
+ * 用法：<script>window.__MASCOT_LINES={...本看板台词覆盖...}</script>
+ *       <script src="mascot.js?v=xxx"></script> 放页面底部即可
+ * 台词/资源路径可通过 __MASCOT_LINES / __MASCOT_BASE 按看板覆盖，机制全局唯一，改一处两边同步。
  */
 (function(){
   if (window.__MASCOT_LOADED__) return; window.__MASCOT_LOADED__ = true;
-  var M = 'mascot/';
+  var M = window.__MASCOT_BASE || 'mascot/';
   var IDLE = ['cat_wave.png','cat_cheer.png','cat_think.png','cat_shy.png'];
   var LINES = {
-    'cat_wave.png': ['嗨～我是kuukuu猫喵！','今天也要加油哦～','数据都帮你盯着呢～','喵呜～今天想我了吗？','叮咚！kuukuu猫上线啦～','本期学习任务，包在我身上喵！','摸摸尾巴，好运加倍喵～','喵喵喵～（在你脚下打转）','别看我懒，盯数据我可是一流的喵～'],
+    'cat_wave.png': ['嗨～我是kuukuu猫喵！','今天也要加油哦～','数据都帮你盯着呢～','喵呜～今天想我了吗？','叮咚！kuukuu猫上线啦～','摸摸尾巴，好运加倍喵～','喵喵喵～（在你脚下打转）','别看我懒，盯数据我可是一流的喵～'],
     'cat_cheer.png': ['数据更新好啦喵！','全部合格，太棒啦！','耶耶耶！','撒花撒花✨ 全员过关～','这一分，我给满分喵！','喵呜～你是最棒的上分选手！','鼓掌鼓掌👏 优秀优秀！','干得漂亮！今晚加罐罐奖励喵～'],
     'cat_think.png': ['嗯…让我想想喵…','有问题随时问我喵～','咦，这分数有点意思喵…','让我算算…嗯，良性波动喵！','（翻数据的声音）唰唰唰…','思考中的猫最帅了喵～'],
     'cat_shy.png': ['嘿嘿，被夸了喵～','不要一直盯着人家看啦','呀！人家会不好意思的喵…','呜喵～尾巴都卷起来了','再摸下去我要化掉了喵…','哼哼，才、才不是特意等你点我呢','你点的每一处，都是我的心跳喵～'],
-    'cat_sleep.png': ['呼…呼…（打盹中）','zzZ…','（梦里也在学习喵…）','嘘～小声点，我在补充电量喵…','zzZ…梦中全是满分报告～'],
-    'cat_run.png': ['冲冲冲喵！','让让让～kuukuu巡逻中！','跑起来，风都是甜的喵～','学习小分队出发喵！','嗖——（一道蓝光闪过）']
+    'cat_sleep.png': ['呼…呼…（打盹中）','zzZ…','嘘～小声点，我在补充电量喵…','zzZ…梦中全是满分报告～'],
+    'cat_run.png': ['冲冲冲喵！','让让让～kuukuu巡逻中！','跑起来，风都是甜的喵～','嗖——（一道蓝光闪过）']
   };
   // 被摸头的话（点击互动随机）
   var PET_LINES = ['哇！被摸头了喵～','嘿嘿，最喜欢你啦喵～','喵呜～再来一下嘛','呼噜呼噜…（开心到打呼）','摸头杀！我要融化了喵…','今天也是元气满满的kuukuu！','你在的地方就是我的猫窝喵～','奖励你一朵小红花喵🌸'];
+  // 按看板覆盖台词：__MASCOT_LINES = {'cat_wave.png':[...], ..., PET:[...]}
+  (function(){
+    var ov = window.__MASCOT_LINES || {};
+    for (var k in LINES) if (ov[k]) LINES[k] = ov[k];
+    if (ov.PET) PET_LINES = ov.PET;
+  })();
 
   // 样式
   var st = document.createElement('style');
@@ -53,9 +61,11 @@
   function say(t){
     if (hidden) return;
     var r = pet.getBoundingClientRect();
-    bubble.style.left = Math.max(8, r.left - 210) + 'px';
-    bubble.style.top  = Math.max(8, r.top - 46) + 'px';
     bubble.textContent = t;
+    // 气泡贴着猫：右缘对齐猫右缘，紧贴猫头顶
+    var bw = bubble.offsetWidth || 120, bh = bubble.offsetHeight || 36;
+    bubble.style.left = Math.max(8, r.right - bw - 6) + 'px';
+    bubble.style.top  = Math.max(8, r.top - bh - 8) + 'px';
     bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
     setTimeout(function(){ bubble.classList.remove('show'); }, 2600);
   }
