@@ -228,25 +228,29 @@ function groupOf(emp) { const p = orgParts(emp); return p.length >= 2 ? p[p.leng
 let FISSION_CAT = "裂变加盟商培训";
 let FISSION_MAP = {};
 let CUR_PLAN = null; // renderCat 里更新，供 storeOf 的裂变归属使用
+/* 平台门店名显示修正（2026-12-18 Rain）：平台返回「南宁兴宁朝阳店」，实际店名为「南宁朝阳店」。
+   只改显示与统计分组名，不改 storeId/接口数据；新增错名时往表里加一行即可。 */
+const STORE_NAME_FIX = { "南宁兴宁朝阳店": "南宁朝阳店" };
+function fixStoreName(s) { const x = String(s || "").trim(); return STORE_NAME_FIX[x] || x; }
 function isFissionPlan(p) { return !!p && effCat(p) === FISSION_CAT; }
 function isTestStoreName(s) { return /测试/.test(String(s || "")); }
 function fissionStoreOf(p, e) {
   const name = String(e.empName || "").trim();
-  if (FISSION_MAP[name]) return FISSION_MAP[name];
+  if (FISSION_MAP[name]) return fixStoreName(FISSION_MAP[name]);
   const names = String(e.storeNames || "").split(/[、,，;；]/).map(s => s.trim()).filter(Boolean);
-  if (names.length <= 1) return names[0] || "";
+  if (names.length <= 1) return fixStoreName(names[0] || "");
   const open = {};
-  (p.storeStats || []).forEach(s => open[s.storeName] = String(s.storeOpeningTime || ""));
+  (p.storeStats || []).forEach(s => open[fixStoreName(s.storeName)] = String(s.storeOpeningTime || ""));
   let best = names[0];
-  for (const n of names) { const a = open[n] || "", b = open[best] || ""; if (a && (!b || a > b)) best = n; }
-  return best;
+  for (const n of names) { const a = open[fixStoreName(n)] || "", b = open[fixStoreName(best)] || ""; if (a && (!b || a > b)) best = n; }
+  return fixStoreName(best);
 }
 function storeOf(emp) {
   if (CUR_PLAN && isFissionPlan(CUR_PLAN)) {
     const fs = fissionStoreOf(CUR_PLAN, emp);
     if (fs) return fs;
   }
-  return emp.storeNames || "无门店";
+  return fixStoreName(emp.storeNames) || "无门店";
 }
 // 统计口径学员（裂变剔除测试门店学员；其他板块=在职学员，行为不变）
 function statEmpsOf(p) {
@@ -2776,6 +2780,7 @@ function hydrateArchive() {
     const have = new Set((DATA.plans || []).map(p => String(p.planId)));
     const add = a.plans.filter(p => !have.has(String(p.planId)));
     if (!add.length) return;
+    add.forEach(p => (p.storeStats || []).forEach(s => { s.storeName = fixStoreName(s.storeName); }));
     DATA.plans = (DATA.plans || []).concat(add);
     // v198: 归档分片是按归档顺序存的，直接追加会把老计划（门店无忧/176期）插到 181~188 期中间，
     // 下拉列表看起来像「中间缺了几期」。合并后按开始日期统一降序。
@@ -2793,6 +2798,8 @@ function closeOrPcCloseThenRender() { // 弹窗关闭后补一次渲染（若 ar
 /* fix235 提速：不带 ?v= 缓存破坏，走 ETag 304（数据没变秒开）；历史计划由 archive.json 后台合并 */
 fetch("data/data.json").then(r => r.json()).then(d => {
   DATA = d;
+  // 平台门店名修正：统一在数据入口改写 storeStats 门店名（与 storeOf 显示一致，匹配逻辑不受影响）
+  (DATA.plans || []).forEach(p => (p.storeStats || []).forEach(s => { s.storeName = fixStoreName(s.storeName); }));
   document.getElementById("genTime").textContent = "数据更新于 " + String(d.generatedAt || "").slice(0, 16);  // 时:分即可，不显示秒
   render();
   if (typeof applyShareView === "function") applyShareView();
