@@ -1,0 +1,64 @@
+/* theme.css — 学习看板黑黄潮酷皮肤（对齐巡店看板 v2/theme.css 风格）
+ * 只换外观：黑底横幅/黄高亮/粗黑边框+硬阴影；分数红绿语义色不动。
+ * 接入：index.html <head> 里 <link rel="stylesheet" href="theme.css?v=1">
+ */
+:root{
+  --kk-bk:#111111;
+  --kk-yl:#FFE234;
+  --kk-yl2:#FFD100;
+}
+/* ===== 页面底 ===== */
+body{background:#f2f2ee !important;}
+
+/* ===== 顶部横幅 ===== */
+header{background:var(--kk-bk) !important;border-bottom:4px solid var(--kk-yl) !important;}
+header h1{color:#fff !important;font-weight:900 !important;letter-spacing:2px;}
+header .logo{border:2px solid var(--kk-yl) !important;border-radius:0 !important;font-weight:900 !important;}
+header .gen{color:#aaa !important;}
+header .gen,header button,.rangebar button{font-family:inherit}
+header button{border:1.5px solid rgba(255,255,255,.4) !important;background:rgba(255,255,255,.1) !important;border-radius:0 !important;font-weight:700 !important;}
+header button:hover{background:rgba(255,226,52,.18) !important;border-color:var(--kk-yl) !important;}
+#updateBtn{background:var(--kk-yl) !important;color:var(--kk-bk) !important;border-color:var(--kk-bk) !important;}
+header .rangebar button{border-radius:0 !important;}
+header .rangebar button.active{background:var(--kk-yl) !important;color:var(--kk-bk) !important;border-color:var(--kk-bk) !important;font-weight:800 !important;}
+header .rangebar input[type=date]{background:#111 !important;color:var(--kk-yl) !important;border-color:#444 !important;border-radius:0 !important;}
+header .rangebar input[type=date]:focus{border-color:var(--kk-yl) !important;}
+
+/* ===== 主页签：白底黑边黄块 ===== */
+nav.tabs{background:transparent !important;border-bottom:none !important;gap:10px !important;padding:10px 24px 6px !important;}
+nav.tabs button{border:2px solid var(--kk-bk) !important;border-radius:0 !important;background:#fff !important;color:var(--kk-bk) !important;font-weight:800 !important;box-shadow:2px 2px 0 var(--kk-bk) !important;transition:transform .12s,box-shadow .12s;}
+nav.tabs button:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--kk-bk) !important;}
+nav.tabs button.active{background:var(--kk-yl) !important;color:var(--kk-bk) !important;transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--kk-bk) !important;}
+
+/* ===== 二级页签/筛选按钮 ===== */
+.subtabs button{border:2px solid var(--kk-bk) !important;border-radius:0 !important;background:#fff !important;color:var(--kk-bk) !important;font-weight:700 !important;box-shadow:2px 2px 0 var(--kk-bk) !important;transition:transform .12s,box-shadow .12s;}
+.subtabs button:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--kk-bk) !important;}
+.subtabs button.active{background:var(--kk-yl) !important;color:var(--kk-bk) !important;}
+.filters button{border:2px solid var(--kk-bk) !important;border-radius:0 !important;background:#fff !important;color:var(--kk-bk) !important;font-weight:700 !important;box-shadow:2px 2px 0 var(--kk-bk) !important;}
+.filters button.active{background:var(--kk-yl) !important;color:var(--kk-bk) !important;}
+.planbar select{border:2px solid var(--kk-bk) !important;border-radius:0 !important;font-weight:700 !important;box-shadow:2px 2px 0 var(--kk-bk) !important;background:#FFFBE0 !important;}
+
+/* ===== 卡片/板块：粗黑边+硬阴影 ===== */
+.card,.sec{border:2px solid var(--kk-bk) !important;border-radius:0 !important;box-shadow:4px 4px 0 var(--kk-bk) !important;background:#fff !important;}
+.card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--kk-bk) !important;}
+.card .k{color:#555 !important;font-weight:700;}
+.card .v{color:var(--kk-bk) !important;}
+.sec h3{font-weight:900 !important;}
+.sec h3::before{background:var(--kk-yl) !important;border:1.5px solid var(--kk-bk);border-radius:0 !important;}
+.eval-card{border:1.5px solid var(--kk-bk) !important;border-radius:0 !important;}
+
+/* ===== 表格 ===== */
+th{background:var(--kk-yl) !important;color:var(--kk-bk) !important;font-weight:900 !important;}
+td{border-top:1px solid #e5e5df !important;}
+tr.clickable:hover{background:#FFFBE0 !important;}
+
+/* ===== 进度条 ===== */
+.bar{border:1px solid var(--kk-bk) !important;border-radius:0 !important;background:#f5f5f0 !important;}
+.bar i{border-radius:0 !important;}
+
+/* ===== 按钮 ===== */
+.btn{border:2px solid var(--kk-bk) !important;border-radius:0 !important;background:var(--kk-yl) !important;color:var(--kk-bk) !important;font-weight:800 !important;box-shadow:2px 2px 0 var(--kk-bk) !important;}
+
+/* ===== 弹窗 ===== */
+.modal{border:3px solid var(--kk-bk) !important;border-radius:0 !important;box-shadow:6px 6px 0 var(--kk-bk) !important;}
+.modal .mhead h3{border-left:6px solid var(--kk-yl) !important;padding-left:10px;font-weight:900 !important;}
