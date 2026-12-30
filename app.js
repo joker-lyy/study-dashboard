@@ -3861,8 +3861,8 @@ window.sharePng = async function (mode) {
     btn.textContent = old; btn.disabled = false;
   };
 
-  /* 密码门禁：PIN 1015（源码里倒序轻混淆，防随手点开；改 PIN 找 Rain 改这行） */
-  const PS_PIN_REV = "5101";
+  /* 密码门禁：PIN PX123（源码里倒序轻混淆，防随手点开；改 PIN 找 Rain 改这行） */
+  const PS_PIN_REV = "321XP";
   function renderPromoSignup() {
     const el = document.getElementById("main");
     if (sessionStorage.getItem("psOk") !== "1") {
